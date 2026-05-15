@@ -1,0 +1,104 @@
+---
+// MagicCursor.astro
+// Creates an interactive stardust particle trail behind the user's cursor
+---
+
+<canvas id="magic-cursor-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+<script>
+  const canvas = document.getElementById('magic-cursor-canvas') as HTMLCanvasElement;
+  
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
+
+    let particles: { x: number, y: number, size: number, speedX: number, speedY: number, color: string, life: number, maxLife: number }[] = [];
+    const colors = ['#a78bfa', '#c4b5fd', '#fde047', '#fef08a', '#38bdf8'];
+    
+    let mouse = {
+      x: width / 2,
+      y: height / 2,
+      isActive: false
+    };
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.x;
+      mouse.y = e.y;
+      mouse.isActive = true;
+      
+      // Add particles on move
+      for (let i = 0; i < 2; i++) {
+        particles.push({
+          x: mouse.x,
+          y: mouse.y,
+          size: Math.random() * 3 + 1,
+          speedX: (Math.random() - 0.5) * 2,
+          speedY: (Math.random() - 0.5) * 2 - 0.5, // Slight upward drift
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 0,
+          maxLife: Math.random() * 40 + 30
+        });
+      }
+    });
+
+    window.addEventListener('mouseout', () => {
+      mouse.isActive = false;
+    });
+
+    function draw() {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        
+        // Fade out based on life
+        ctx.globalAlpha = 1 - (p.life / p.maxLife);
+        
+        // Add glow effect
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = p.color;
+        
+        ctx.fill();
+        ctx.globalAlpha = 1; // Reset alpha
+        ctx.shadowBlur = 0;  // Reset shadow
+      }
+      update();
+    }
+
+    function update() {
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].x += particles[i].speedX;
+        particles[i].y += particles[i].speedY;
+        particles[i].life++;
+
+        // Remove dead particles
+        if (particles[i].life >= particles[i].maxLife) {
+          particles.splice(i, 1);
+          i--;
+        }
+      }
+    }
+
+    function animate() {
+      draw();
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+    });
+
+    animate();
+  }
+</script>

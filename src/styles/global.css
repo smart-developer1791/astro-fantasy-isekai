@@ -1,0 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-isekai-bg: #0a1128;
+  --color-isekai-text: #e2e8f0;
+  --color-isekai-accent: #38bdf8;
+  --color-isekai-magic: #a78bfa;
+  --color-isekai-gold: #fde047;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-isekai-bg);
+  color: var(--color-isekai-text);
+  font-family: 'Cinzel', serif, system-ui, -apple-system, sans-serif;
+  overflow: hidden; /* For full screen canvas */
+}

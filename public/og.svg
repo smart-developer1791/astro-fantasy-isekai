@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0a1128"/>
+  <circle cx="600" cy="315" r="250" fill="#a78bfa" opacity="0.2" filter="blur(60px)"/>
+  <path d="M600 150 L630 280 L750 315 L630 350 L600 480 L570 350 L450 315 L570 280 Z" fill="#fde047" opacity="0.8"/>
+  <text x="600" y="550" font-family="serif" font-size="60" font-weight="bold" fill="#e2e8f0" text-anchor="middle" letter-spacing="10">FANTASY ISEKAI</text>
+  <text x="600" y="600" font-family="sans-serif" font-size="24" fill="#38bdf8" text-anchor="middle" letter-spacing="5">AMBIENT SOUNDSCAPE</text>
+</svg>

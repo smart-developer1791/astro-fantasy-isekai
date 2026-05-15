@@ -1,0 +1,335 @@
+---
+import { ISEKAI_CONFIG } from '../config/isekai';
+import RuneButton from './RuneButton.astro';
+
+// AmbientRunes.astro
+// Highly detailed clickable magical runes (Altar UI)
+---
+
+<div class="fixed bottom-10 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-6 z-20 w-full max-w-4xl px-4">
+  
+  <!-- Altar Base (Glassmorphism Panel) -->
+  <div class="relative w-full max-w-[600px] rounded-3xl p-6 bg-gradient-to-b from-[#1e1b4b]/40 to-[#020617]/80 backdrop-blur-xl border-t border-[#a78bfa]/30 border-b border-[#020617]/50 shadow-[0_-10px_40px_rgba(167,139,250,0.1),_inset_0_2px_20px_rgba(253,224,71,0.05)]">
+    
+    <!-- Decorative corner accents -->
+    <div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-[#a78bfa]/50 rounded-tl-3xl opacity-50"></div>
+    <div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-[#a78bfa]/50 rounded-tr-3xl opacity-50"></div>
+    <div class="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-[#38bdf8]/30 rounded-bl-3xl opacity-50"></div>
+    <div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-[#38bdf8]/30 rounded-br-3xl opacity-50"></div>
+
+    <div class="flex items-center justify-between gap-4 md:gap-8 px-2 md:px-8">
+      
+      <!-- Left Runes -->
+      <div class="flex items-center gap-4">
+        {ISEKAI_CONFIG.ambientLayers.slice(0, 1).map((layer) => (
+          <RuneButton layer={layer} />
+        ))}
+      </div>
+
+      <!-- Main Master Play/Pause Core -->
+      <div class="relative group mx-2 sm:mx-0">
+        <button id="master-play-btn" class="relative z-10 flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-full border border-[#fde047]/40 bg-gradient-to-br from-[#1e1b4b] to-[#020617] backdrop-blur-md shadow-[0_0_30px_rgba(167,139,250,0.3),_inset_0_0_15px_rgba(253,224,71,0.2)] transition-all duration-500 overflow-hidden">
+          
+          <!-- Inner rotating rings -->
+          <div class="absolute inset-2 border border-[#a78bfa]/30 rounded-full border-dashed animate-[spin_10s_linear_infinite]"></div>
+          <div class="absolute inset-4 border border-[#38bdf8]/20 rounded-full border-dotted animate-[spin_8s_linear_infinite_reverse]"></div>
+          
+          <div id="master-glow" class="absolute inset-0 bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-[#a78bfa]/40 to-transparent opacity-0 transition-opacity duration-1000"></div>
+          
+          <svg id="master-play-icon" class="w-10 h-10 text-[#fde047] z-20 filter drop-shadow-[0_0_8px_#fde047] group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <svg id="master-pause-icon" class="w-10 h-10 text-[#fde047] hidden z-20 filter drop-shadow-[0_0_8px_#fde047] group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+          </svg>
+        </button>
+        
+        <!-- Core energy aura -->
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-[#a78bfa] rounded-full mix-blend-screen filter blur-[30px] opacity-20 group-hover:opacity-40 transition-opacity duration-700 pointer-events-none"></div>
+      </div>
+
+      <!-- Right Runes -->
+      <div class="flex items-center gap-4">
+        {ISEKAI_CONFIG.ambientLayers.slice(1, 3).map((layer) => (
+          <RuneButton layer={layer} />
+        ))}
+      </div>
+
+    </div>
+  </div>
+  
+  <!-- Main Audio Element (Stream) -->
+  <audio id="main-audio" loop preload="none" crossorigin="anonymous">
+    <source src={ISEKAI_CONFIG.mainTrack.url} type="audio/mpeg" />
+  </audio>
+</div>
+
+<script>
+  // ==========================================
+  // PROCEDURAL WEB AUDIO ENGINE
+  // Generates infinite ambient sounds offline!
+  // ==========================================
+  class ProceduralAudioEngine {
+    ctx: AudioContext;
+    activeNodes: Record<string, { source: AudioBufferSourceNode, gain: GainNode } | null> = {};
+
+    constructor() {
+      // @ts-ignore
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioContext();
+    }
+
+    private createNoiseBuffer(type: 'white' | 'pink' | 'brown'): AudioBuffer {
+      const bufferSize = this.ctx.sampleRate * 5; // 5 seconds of noise
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const output = buffer.getChannelData(0);
+      
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      let lastOut = 0;
+
+      for (let i = 0; i < bufferSize; i++) {
+        let white = Math.random() * 2 - 1;
+        
+        if (type === 'white') {
+          output[i] = white;
+        } else if (type === 'pink') {
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          output[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+          output[i] *= 0.11; // (roughly compensate gain)
+          b6 = white * 0.115926;
+        } else if (type === 'brown') {
+          output[i] = (lastOut + (0.02 * white)) / 1.02;
+          lastOut = output[i];
+          output[i] *= 3.5; // (roughly compensate gain)
+        }
+      }
+      return buffer;
+    }
+
+    public playWind(): { source: AudioBufferSourceNode, gain: GainNode } {
+      const source = this.ctx.createBufferSource();
+      source.buffer = this.createNoiseBuffer('pink');
+      source.loop = true;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 800;
+
+      // Modulate the filter frequency to simulate gusts of wind
+      const lfo = this.ctx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.value = 0.1; // slow modulation
+      const lfoGain = this.ctx.createGain();
+      lfoGain.gain.value = 500;
+      lfo.connect(lfoGain);
+      lfoGain.connect(filter.frequency);
+      lfo.start();
+
+      const gain = this.ctx.createGain();
+      gain.gain.value = 0.8;
+
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      source.start();
+
+      return { source, gain };
+    }
+
+    public playRiver(): { source: AudioBufferSourceNode, gain: GainNode } {
+      const source = this.ctx.createBufferSource();
+      source.buffer = this.createNoiseBuffer('white');
+      source.loop = true;
+
+      const filter1 = this.ctx.createBiquadFilter();
+      filter1.type = 'lowpass';
+      filter1.frequency.value = 1200;
+
+      const filter2 = this.ctx.createBiquadFilter();
+      filter2.type = 'highpass';
+      filter2.frequency.value = 200;
+
+      const gain = this.ctx.createGain();
+      gain.gain.value = 0.4;
+
+      source.connect(filter1);
+      filter1.connect(filter2);
+      filter2.connect(gain);
+      gain.connect(this.ctx.destination);
+      source.start();
+
+      return { source, gain };
+    }
+
+    public playFire(): { source: AudioBufferSourceNode, gain: GainNode } {
+      const source = this.ctx.createBufferSource();
+      source.buffer = this.createNoiseBuffer('brown');
+      source.loop = true;
+
+      // Create the deep, warm rumble of the fire
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 400; // Warm, muffled rumble
+      filter.Q.value = 0.5;
+
+      // Gentle breath/flicker of the fire (sine wave, very slow)
+      const lfo = this.ctx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.value = 0.3; // Slow flicker
+      const lfoGain = this.ctx.createGain();
+      lfoGain.gain.value = 0.2; // Gentle modulation depth
+      lfo.connect(lfoGain);
+      
+      const gain = this.ctx.createGain();
+      gain.gain.value = 1.0; // Base volume
+      lfoGain.connect(gain.gain); // Modulate amplitude gently
+      lfo.start();
+
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      source.start();
+
+      return { source, gain };
+    }
+
+    public toggle(type: string, id: string, isOn: boolean) {
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+
+      if (isOn) {
+        if (!this.activeNodes[id]) {
+          if (type === 'wind') this.activeNodes[id] = this.playWind();
+          if (type === 'river') this.activeNodes[id] = this.playRiver();
+          if (type === 'fire') this.activeNodes[id] = this.playFire();
+        } else {
+          this.activeNodes[id]?.gain.gain.setTargetAtTime(0.8, this.ctx.currentTime, 0.1);
+        }
+      } else {
+        if (this.activeNodes[id]) {
+          // Smooth fade out
+          this.activeNodes[id]?.gain.gain.setTargetAtTime(0.001, this.ctx.currentTime, 0.2);
+          setTimeout(() => {
+            if (this.activeNodes[id]) {
+              this.activeNodes[id]?.source.stop();
+              this.activeNodes[id]?.source.disconnect();
+              this.activeNodes[id] = null;
+            }
+          }, 1000);
+        }
+      }
+    }
+
+    public muteAll() {
+      for (const key in this.activeNodes) {
+        if (this.activeNodes[key]) {
+          this.activeNodes[key]?.gain.gain.setTargetAtTime(0.001, this.ctx.currentTime, 0.2);
+        }
+      }
+    }
+
+    public unmuteActive(runeBtns: NodeListOf<Element>) {
+      runeBtns.forEach(btn => {
+        if (btn.classList.contains('active-rune')) {
+          const type = btn.getAttribute('data-layer-type');
+          const id = btn.getAttribute('data-layer-id');
+          if (type && id) {
+            // Re-trigger
+            if (this.activeNodes[id]) {
+               this.activeNodes[id]?.gain.gain.setTargetAtTime(0.8, this.ctx.currentTime, 0.1);
+            } else {
+               this.toggle(type, id, true);
+            }
+          }
+        }
+      });
+    }
+  }
+
+  // ==========================================
+  // UI LOGIC
+  // ==========================================
+  let synthEngine: ProceduralAudioEngine | null = null;
+  const masterBtn = document.getElementById('master-play-btn');
+  const playIcon = document.getElementById('master-play-icon');
+  const pauseIcon = document.getElementById('master-pause-icon');
+  const masterGlow = document.getElementById('master-glow');
+  const mainAudio = document.getElementById('main-audio') as HTMLAudioElement;
+  const runeBtns = document.querySelectorAll('.rune-btn');
+
+  let isMainPlaying = false;
+
+  // Initialize engine on first interaction
+  function initEngine() {
+    if (!synthEngine) synthEngine = new ProceduralAudioEngine();
+  }
+
+  if (masterBtn && mainAudio) {
+    masterBtn.addEventListener('click', () => {
+      initEngine();
+
+      if (isMainPlaying) {
+        mainAudio.pause();
+        playIcon?.classList.remove('hidden');
+        pauseIcon?.classList.add('hidden');
+        masterGlow?.classList.remove('opacity-100');
+        masterGlow?.classList.add('opacity-0');
+        masterBtn.classList.remove('border-[#fde047]', 'shadow-[0_0_50px_rgba(253,224,71,0.5)]');
+        masterBtn.classList.add('border-[#fde047]/40');
+        
+        synthEngine?.muteAll();
+
+      } else {
+        mainAudio.volume = 0.5; 
+        mainAudio.play().catch(e => console.error("Audio playback failed:", e));
+        playIcon?.classList.add('hidden');
+        pauseIcon?.classList.remove('hidden');
+        masterGlow?.classList.remove('opacity-0');
+        masterGlow?.classList.add('opacity-100');
+        masterBtn.classList.remove('border-[#fde047]/40');
+        masterBtn.classList.add('border-[#fde047]', 'shadow-[0_0_50px_rgba(253,224,71,0.5)]');
+
+        synthEngine?.unmuteActive(runeBtns);
+      }
+      isMainPlaying = !isMainPlaying;
+    });
+  }
+
+  runeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      initEngine();
+      
+      const layerId = btn.getAttribute('data-layer-id');
+      const synthType = btn.getAttribute('data-layer-type');
+      
+      if (!layerId || !synthType) return;
+
+      if (btn.classList.contains('active-rune')) {
+        // Turn off
+        btn.classList.remove('active-rune', 'border-[#38bdf8]', 'bg-[#38bdf8]/20', 'shadow-[0_0_25px_rgba(56,189,248,0.6)]');
+        btn.classList.add('border-transparent', 'bg-[#0a1128]/50');
+        btn.querySelector('.rune-icon')?.classList.remove('text-[#ffffff]', 'drop-shadow-[0_0_8px_#ffffff]');
+        btn.querySelector('.rune-icon')?.classList.add('text-[#94a3b8]');
+        
+        synthEngine?.toggle(synthType, layerId, false);
+      } else {
+        // Turn on
+        btn.classList.add('active-rune', 'border-[#38bdf8]', 'bg-[#38bdf8]/20', 'shadow-[0_0_25px_rgba(56,189,248,0.6)]');
+        btn.classList.remove('border-transparent', 'bg-[#0a1128]/50');
+        btn.querySelector('.rune-icon')?.classList.add('text-[#ffffff]', 'drop-shadow-[0_0_8px_#ffffff]');
+        btn.querySelector('.rune-icon')?.classList.remove('text-[#94a3b8]');
+        
+        // Only output sound if master is playing
+        if (isMainPlaying) {
+          synthEngine?.toggle(synthType, layerId, true);
+        }
+      }
+    });
+  });
+</script>
